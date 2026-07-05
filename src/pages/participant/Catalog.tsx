@@ -6,22 +6,17 @@ import { getStatusLabel, getStatusColor } from '../../utils/helpers'
 import Button from '../../components/common/Button'
 
 export default function ParticipantCatalog() {
-  const { events, isLoading } = useEvents()
+  const { events, isLoading, fetchEvents } = useEvents()
   const navigate = useNavigate()
   const [search, setSearch] = React.useState('')
   const [category, setCategory] = React.useState('')
-  const [refresh, setRefresh] = React.useState(0)
 
   React.useEffect(() => {
-    const params: any = { status: 'PUBLISHED' }
+    const params: { status?: string; category?: string; search?: string } = { status: 'PUBLISHED' }
     if (search) params.search = search
     if (category) params.category = category
-    import('../../contexts/EventContext').then(({ useEvents }) => {
-      // force re-fetch via context key
-    })
-    // We use a simple approach: the EventContext fetch is triggered by App or parent
-    ;(window as any).__smartflowRefresh = refresh
-  }, [search, category, refresh])
+    fetchEvents(params)
+  }, [search, category, fetchEvents])
 
   const filtered = Array.isArray(events)
     ? events.filter(e => {
@@ -66,7 +61,9 @@ export default function ParticipantCatalog() {
             <option value="SPORT">Sport</option>
             <option value="OTHER">Autre</option>
           </select>
-          <Button onClick={() => setRefresh(c => c + 1)}>Actualiser</Button>
+          <Button onClick={() => fetchEvents({ status: 'PUBLISHED', ...(search && { search }), ...(category && { category }) })}>
+            Actualiser
+          </Button>
         </div>
       </div>
 

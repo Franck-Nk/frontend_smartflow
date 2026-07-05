@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  ORGANIZER
+  PARTICIPANT
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum EventCategory {
+  CONFERENCE
+  WORKSHOP
+  CONCERT
+  EXHIBITION
+  SPORT
+  OTHER
+}
+
+enum RegistrationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  ATTENDED
+}
+
+model User {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  passwordHash String         @map("password_hash")
+  firstName    String         @map("first_name")
+  lastName     String         @map("last_name")
+  role         Role           @default(PARTICIPANT)
+  phoneNumber  String?        @map("phone_number")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  events       Event[]
+  registrations Registration[]
+
+  @@map("users")
+}
+
+model Event {
+  id            String         @id @default(uuid())
+  title         String
+  description   String
+  location      String
+  startDate     DateTime       @map("start_date")
+  endDate       DateTime       @map("end_date")
+  capacity      Int
+  organizerId   String         @map("organizer_id")
+  organizer     User           @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  category      EventCategory
+  status        EventStatus    @default(DRAFT)
+  imageUrl      String?        @map("image_url")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  registrations Registration[]
+
+  @@map("events")
+}
+
+model Registration {
+  id            String             @id @default(uuid())
+  eventId       String             @map("event_id")
+  event         Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  participantId String             @map("participant_id")
+  participant   User               @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  status        RegistrationStatus @default(CONFIRMED)
+  qrCode        String             @unique @map("qr_code")
+  registeredAt  DateTime           @default(now()) @map("registered_at")
+  attendance    Attendance?
+
+  @@unique([eventId, participantId])
+  @@map("registrations")
+}
+
+model Attendance {
+  id             String       @id @default(uuid())
+  registrationId String       @unique @map("registration_id")
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  validatedAt    DateTime     @default(now()) @map("validated_at")
+
+  @@map("attendances")
+}

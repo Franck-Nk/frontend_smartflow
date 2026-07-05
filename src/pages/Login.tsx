@@ -30,9 +30,15 @@ export default function Login() {
 
   const onSubmit = async (data: LoginFormData) => {
     try {
-      await login(data.email, data.password)
+      const user = await login(data.email, data.password)
       toast.success('Connexion réussie !')
-      navigate('/admin/dashboard')
+      const destination =
+        user.role === 'ADMIN'
+          ? '/admin/dashboard'
+          : user.role === 'ORGANIZER'
+            ? '/organizer/dashboard'
+            : '/catalog'
+      navigate(destination)
     } catch (error: any) {
       toast.error(error.response?.data?.message || 'Erreur de connexion')
     }

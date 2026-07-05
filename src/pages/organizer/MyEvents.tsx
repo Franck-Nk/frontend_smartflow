@@ -3,11 +3,9 @@ import { useEvents } from '../../contexts/EventContext'
 import EventList from '../../components/organizer/EventList'
 import { Event } from '../../contexts/types'
 import { useNavigate } from 'react-router-dom'
-import { eventService } from '../../services/event.service'
-import toast from 'react-hot-toast'
 
 export default function MyEvents() {
-  const { events, fetchMyEvents } = useEvents()
+  const { events, fetchMyEvents, deleteEvent } = useEvents()
   const navigate = useNavigate()
 
   React.useEffect(() => {
@@ -21,9 +19,10 @@ export default function MyEvents() {
   const handleDelete = async (id: string) => {
     if (window.confirm('Êtes-vous sûr de vouloir supprimer cet événement ?')) {
       try {
-        await eventService.delete(id)
-      } catch (error: any) {
-        toast.error(error.response?.data?.message || 'Erreur lors de la suppression')
+        await deleteEvent(id)
+        await fetchMyEvents()
+      } catch {
+        // Error handled in context
       }
     }
   }

@@ -7,8 +7,12 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+.env
+backend/.env
 node_modules
 dist
+backend/node_modules
+backend/dist
 dist-ssr
 *.local
 

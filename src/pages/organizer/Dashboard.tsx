@@ -4,7 +4,11 @@ import { useEvents } from '../../contexts/EventContext'
 import Card from '../../components/common/Card'
 
 export default function OrganizerDashboard() {
-  const { events } = useEvents()
+  const { events, fetchMyEvents } = useEvents()
+
+  React.useEffect(() => {
+    fetchMyEvents()
+  }, [fetchMyEvents])
 
   const totalEvents = events.length
   const publishedEvents = events.filter(e => e.status === 'PUBLISHED').length
