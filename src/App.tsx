@@ -16,6 +16,7 @@ import EventDetails from './pages/participant/EventDetails'
 import RegisterEvent from './pages/participant/Register'
 import MyRegistrations from './pages/participant/MyRegistrations'
 import Ticket from './pages/participant/Ticket'
+import Settings from './pages/Settings'
 import NotFound from './pages/NotFound'
 
 function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode; allowedRoles: string[] }) {
@@ -101,6 +102,11 @@ function App() {
         <Route path="ticket/:registrationId" element={
           <ProtectedRoute allowedRoles={['PARTICIPANT']}>
             <Ticket />
+          </ProtectedRoute>
+        } />
+        <Route path="settings" element={
+          <ProtectedRoute allowedRoles={['ADMIN', 'ORGANIZER', 'PARTICIPANT']}>
+            <Settings />
           </ProtectedRoute>
         } />
         <Route index element={<Navigate to="/catalog" replace />} />

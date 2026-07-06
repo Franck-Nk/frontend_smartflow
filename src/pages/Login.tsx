@@ -5,8 +5,10 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '../contexts/AuthContext'
 import toast from 'react-hot-toast'
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
+import { Mail, Lock, Eye, EyeOff, Sparkles } from 'lucide-react'
 import Button from '../components/common/Button'
+import Input from '../components/common/Input'
+import { useGsapFadeIn } from '../hooks/useGsap'
 
 const loginSchema = z.object({
   email: z.string().email('Email invalide'),
@@ -19,6 +21,7 @@ export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = React.useState(false)
+  const cardRef = useGsapFadeIn<HTMLDivElement>()
 
   const {
     register,
@@ -45,63 +48,58 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-secondary-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-auth px-4 py-12">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <div className="w-12 h-12 bg-primary-600 rounded-xl flex items-center justify-center">
-              <span className="text-white font-bold text-xl">SF</span>
+        <div className="text-center mb-10">
+          <Link to="/" className="inline-flex items-center gap-3 mb-6 group">
+            <div className="w-12 h-12 bg-gradient-to-br from-primary-600 to-primary-800 rounded-sf-xl flex items-center justify-center shadow-glow transition-transform duration-250 group-hover:scale-105">
+              <Sparkles className="h-6 w-6 text-white" strokeWidth={2} />
             </div>
           </Link>
-          <h1 className="text-3xl font-bold text-gray-900">Connexion</h1>
-          <p className="text-gray-600 mt-2">Connectez-vous à votre compte SmartFlow</p>
+          <h1 className="text-h1 font-heading text-ink">Connexion</h1>
+          <p className="text-body text-ink-500 mt-3">Connectez-vous à votre compte SmartFlow</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl p-8">
+        <div ref={cardRef} className="glass-card shadow-soft-lg p-8">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
-                  type="email"
-                  {...register('email')}
-                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  placeholder="vous@exemple.com"
-                />
-              </div>
-              {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>}
-            </div>
+            <Input
+              label="Email"
+              type="email"
+              placeholder="vous@exemple.com"
+              icon={<Mail className="h-5 w-5" strokeWidth={1.75} />}
+              error={errors.email?.message}
+              {...register('email')}
+            />
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+              <label className="block text-label text-ink-600 mb-2">Mot de passe</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-ink-400 pointer-events-none" strokeWidth={1.75} />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   {...register('password')}
-                  className="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input-premium pl-11 pr-11"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600 transition-colors"
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
-              {errors.password && <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>}
+              {errors.password && <p className="mt-2 text-caption text-danger-600">{errors.password.message}</p>}
             </div>
 
-            <Button type="submit" loading={isSubmitting} className="w-full">
+            <Button type="submit" loading={isSubmitting} className="w-full" size="lg">
               Se connecter
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-gray-600">
+          <p className="mt-8 text-center text-body text-ink-500">
             Pas encore de compte ?{' '}
-            <Link to="/register" className="text-primary-600 hover:text-primary-700 font-medium">
+            <Link to="/register" className="text-primary-600 hover:text-primary-700 font-medium transition-colors">
               S'inscrire
             </Link>
           </p>

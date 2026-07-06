@@ -20,7 +20,14 @@ export const createEventSchema = z.object({
   capacity: z.number().int().min(1),
   category: z.nativeEnum(EventCategory),
   status: z.nativeEnum(EventStatus),
-  imageUrl: z.string().url().optional().or(z.literal('')),
+  imageUrl: z
+    .string()
+    .optional()
+    .or(z.literal(''))
+    .refine(
+      (val) => !val || val.startsWith('/uploads/') || z.string().url().safeParse(val).success,
+      'URL ou chemin d\'image invalide'
+    ),
 })
 
 export const updateEventSchema = createEventSchema.partial()

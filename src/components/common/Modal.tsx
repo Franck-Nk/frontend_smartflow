@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '../../utils/helpers'
+import { animateModalIn, animateModalOut } from '../../hooks/useGsap'
 
 interface ModalProps {
   isOpen: boolean
@@ -11,9 +12,17 @@ interface ModalProps {
 }
 
 export default function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalProps) {
+  const overlayRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden'
+      requestAnimationFrame(() => {
+        if (overlayRef.current && panelRef.current) {
+          animateModalIn(overlayRef.current, panelRef.current)
+        }
+      })
     } else {
       document.body.style.overflow = 'unset'
     }
@@ -21,6 +30,14 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' }:
       document.body.style.overflow = 'unset'
     }
   }, [isOpen])
+
+  const handleClose = () => {
+    if (overlayRef.current && panelRef.current) {
+      animateModalOut(overlayRef.current, panelRef.current, onClose)
+    } else {
+      onClose()
+    }
+  }
 
   if (!isOpen) return null
 
@@ -34,16 +51,26 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' }:
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-screen items-center justify-center p-4">
-        <div className="fixed inset-0 bg-black/50 transition-opacity" onClick={onClose} />
-        <div className={cn('relative bg-white rounded-xl shadow-xl w-full', sizes[size])}>
+        <div
+          ref={overlayRef}
+          className="fixed inset-0 bg-ink-900/40 backdrop-blur-sm"
+          onClick={handleClose}
+        />
+        <div
+          ref={panelRef}
+          className={cn(
+            'relative glass-card shadow-soft-lg w-full',
+            sizes[size]
+          )}
+        >
           {title && (
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+            <div className="flex items-center justify-between px-6 py-5 border-b border-ink-100/80">
+              <h3 className="text-h3 font-heading text-ink">{title}</h3>
               <button
-                onClick={onClose}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
+                onClick={handleClose}
+                className="p-2 rounded-sf text-ink-400 hover:text-ink-600 hover:bg-ink-100 transition-colors duration-200"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" strokeWidth={1.75} />
               </button>
             </div>
           )}

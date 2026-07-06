@@ -1,23 +1,28 @@
 import React from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useEvents } from '../../contexts/EventContext'
-import { formatDate } from '../../utils/helpers'
+import { formatDate, getCategoryLabel } from '../../utils/helpers'
 import Button from '../../components/common/Button'
-import { Calendar, MapPin, Users } from 'lucide-react'
+import Badge from '../../components/common/Badge'
+import Card from '../../components/common/Card'
+import Spinner from '../../components/common/Spinner'
+import { Calendar, MapPin, Users, ArrowLeft } from 'lucide-react'
+import { useGsapFadeIn } from '../../hooks/useGsap'
 
 export default function EventDetails() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { currentEvent, fetchEvent, isLoading } = useEvents()
+  const contentRef = useGsapFadeIn<HTMLDivElement>([currentEvent?.id])
 
   React.useEffect(() => {
     if (id) fetchEvent(id)
-  }, [id])
+  }, [id, fetchEvent])
 
   if (isLoading || !currentEvent) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+        <Spinner size="lg" />
       </div>
     )
   }
@@ -25,69 +30,67 @@ export default function EventDetails() {
   const isFull = currentEvent.registeredCount >= currentEvent.capacity
 
   return (
-    <div>
+    <div ref={contentRef} className="page-container">
       <button
         onClick={() => navigate(-1)}
-        className="mb-6 text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1"
+        className="inline-flex items-center gap-2 text-label text-ink-500 hover:text-primary-600 transition-colors duration-200"
       >
-        ← Retour au catalogue
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+        Retour au catalogue
       </button>
 
       {currentEvent.imageUrl && (
-        <img
-          src={currentEvent.imageUrl}
-          alt={currentEvent.title}
-          className="w-full h-80 object-cover rounded-xl mb-8"
-        />
+        <div className="relative rounded-sf-2xl overflow-hidden h-80 shadow-soft-lg">
+          <img
+            src={currentEvent.imageUrl}
+            alt={currentEvent.title}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-900/50 to-transparent" />
+        </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="p-8">
-          <div className="flex items-start justify-between mb-4">
+      <Card hover={false}>
+        <div className="p-8 lg:p-10">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
             <div>
-              <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 capitalize mb-3 inline-block">
-                {currentEvent.category}
-              </span>
-              <h1 className="text-3xl font-bold text-gray-900">{currentEvent.title}</h1>
-              <p className="text-gray-600 mt-2 text-lg">Organisé par {currentEvent.organizerName}</p>
+              <Badge variant="primary" className="mb-4 capitalize">
+                {getCategoryLabel(currentEvent.category)}
+              </Badge>
+              <h1 className="text-h1 font-heading text-ink">{currentEvent.title}</h1>
+              <p className="text-subtitle text-ink-500 mt-3">
+                Organisé par {currentEvent.organizerName}
+              </p>
             </div>
-            <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-              Publié
-            </span>
+            <Badge variant="success">Publié</Badge>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
-            <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
-              <Calendar className="h-6 w-6 text-primary-600" />
-              <div>
-                <p className="text-sm text-gray-500">Date et heure</p>
-                <p className="font-medium text-gray-900">{formatDate(currentEvent.startDate)}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+            {[
+              { icon: Calendar, label: 'Date et heure', value: formatDate(currentEvent.startDate) },
+              { icon: MapPin, label: 'Lieu', value: currentEvent.location },
+              { icon: Users, label: 'Places', value: `${currentEvent.registeredCount}/${currentEvent.capacity}` },
+            ].map(({ icon: Icon, label, value }) => (
+              <div key={label} className="flex items-center gap-4 p-5 bg-ink-50/80 rounded-sf-xl">
+                <div className="p-2.5 rounded-sf-lg bg-primary-50 text-primary-600">
+                  <Icon className="h-5 w-5" strokeWidth={1.75} />
+                </div>
+                <div>
+                  <p className="text-caption text-ink-400">{label}</p>
+                  <p className="text-label text-ink font-medium mt-0.5">{value}</p>
+                </div>
               </div>
-            </div>
-            <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
-              <MapPin className="h-6 w-6 text-primary-600" />
-              <div>
-                <p className="text-sm text-gray-500">Lieu</p>
-                <p className="font-medium text-gray-900">{currentEvent.location}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
-              <Users className="h-6 w-6 text-primary-600" />
-              <div>
-                <p className="text-sm text-gray-500">Places</p>
-                <p className="font-medium text-gray-900">
-                  {currentEvent.registeredCount}/{currentEvent.capacity}
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
 
-          <div className="mb-8">
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">Description</h2>
-            <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{currentEvent.description}</p>
+          <div className="mb-10">
+            <h2 className="text-h3 font-heading text-ink mb-4">Description</h2>
+            <p className="text-body text-ink-600 leading-relaxed whitespace-pre-wrap">
+              {currentEvent.description}
+            </p>
           </div>
 
-          <div className="flex items-center gap-4 pt-6 border-t border-gray-100">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-8 border-t border-ink-100">
             <Button
               size="lg"
               disabled={isFull}
@@ -96,11 +99,11 @@ export default function EventDetails() {
               {isFull ? 'Complet' : "S'inscrire"}
             </Button>
             {isFull && (
-              <span className="text-sm text-red-600">Toutes les places sont prises</span>
+              <span className="text-body text-danger-600">Toutes les places sont prises</span>
             )}
           </div>
         </div>
-      </div>
+      </Card>
     </div>
   )
 }

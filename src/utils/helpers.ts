@@ -1,4 +1,10 @@
 import React from 'react'
+import { clsx, type ClassValue } from 'clsx'
+import { twMerge } from 'tailwind-merge'
+
+export const cn = (...inputs: ClassValue[]): string => {
+  return twMerge(clsx(inputs))
+}
 
 export const formatDate = (dateString: string): string => {
   return new Intl.DateTimeFormat('fr-FR', {
@@ -8,10 +14,6 @@ export const formatDate = (dateString: string): string => {
     hour: '2-digit',
     minute: '2-digit',
   }).format(new Date(dateString))
-}
-
-export const cn = (...classes: (string | boolean | undefined | null)[]): string => {
-  return classes.filter(Boolean).join(' ')
 }
 
 export const getRoleLabel = (role: string): string => {
@@ -37,14 +39,26 @@ export const getStatusLabel = (status: string): string => {
 
 export const getStatusColor = (status: string): string => {
   const colors: Record<string, string> = {
-    DRAFT: 'bg-gray-100 text-gray-800',
-    PUBLISHED: 'bg-green-100 text-green-800',
-    CANCELLED: 'bg-red-100 text-red-800',
-    PENDING: 'bg-yellow-100 text-yellow-800',
-    CONFIRMED: 'bg-blue-100 text-blue-800',
-    ATTENDED: 'bg-purple-100 text-purple-800',
+    DRAFT: 'bg-ink-100 text-ink-600',
+    PUBLISHED: 'bg-success-50 text-success-700',
+    CANCELLED: 'bg-danger-50 text-danger-700',
+    PENDING: 'bg-warning-50 text-warning-600',
+    CONFIRMED: 'bg-accent-50 text-accent-700',
+    ATTENDED: 'bg-primary-50 text-primary-700',
   }
-  return colors[status] || 'bg-gray-100 text-gray-800'
+  return colors[status] || 'bg-ink-100 text-ink-600'
+}
+
+export const getCategoryLabel = (category: string): string => {
+  const labels: Record<string, string> = {
+    CONFERENCE: 'Conférence',
+    WORKSHOP: 'Atelier',
+    CONCERT: 'Concert',
+    EXHIBITION: 'Exposition',
+    SPORT: 'Sport',
+    OTHER: 'Autre',
+  }
+  return labels[category] || category
 }
 
 export function useQuery<T>(fn: () => Promise<T>, deps: any[], opts?: { enabled?: boolean }): { data: T | undefined; isLoading: boolean } {

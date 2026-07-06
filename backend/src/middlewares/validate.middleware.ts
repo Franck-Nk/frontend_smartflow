@@ -58,6 +58,16 @@ export function errorHandler(
     return
   }
 
+  if (err instanceof Error && err.message.includes('Format non supporté')) {
+    res.status(400).json({ message: err.message })
+    return
+  }
+
+  if (err && typeof err === 'object' && 'code' in err && err.code === 'LIMIT_FILE_SIZE') {
+    res.status(400).json({ message: 'L\'image ne doit pas dépasser 5 Mo' })
+    return
+  }
+
   console.error(err)
   res.status(500).json({ message: 'Erreur interne du serveur' })
 }

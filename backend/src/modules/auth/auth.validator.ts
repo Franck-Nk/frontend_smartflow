@@ -6,7 +6,9 @@ export const registerSchema = z.object({
   password: z.string().min(6, 'Le mot de passe doit contenir au moins 6 caractères'),
   firstName: z.string().min(2, 'Prénom requis'),
   lastName: z.string().min(2, 'Nom requis'),
-  role: z.nativeEnum(Role),
+  role: z.enum([Role.ORGANIZER, Role.PARTICIPANT], {
+    errorMap: () => ({ message: 'Rôle invalide' }),
+  }),
   phoneNumber: z.string().optional(),
 })
 

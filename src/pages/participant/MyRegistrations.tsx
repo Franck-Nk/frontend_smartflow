@@ -4,13 +4,18 @@ import { registrationService } from '../../services/registration.service'
 import { Registration } from '../../contexts/types'
 import Card from '../../components/common/Card'
 import Button from '../../components/common/Button'
+import PageHeader from '../../components/common/PageHeader'
+import Spinner from '../../components/common/Spinner'
+import Badge from '../../components/common/Badge'
 import { getStatusLabel, getStatusColor } from '../../utils/helpers'
 import { Calendar, MapPin } from 'lucide-react'
+import { useGsapStagger } from '../../hooks/useGsap'
 
 export default function MyRegistrations() {
   const navigate = useNavigate()
   const [registrations, setRegistrations] = React.useState<Registration[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
+  const listRef = useGsapStagger([registrations, isLoading])
 
   React.useEffect(() => {
     const load = async () => {
@@ -39,51 +44,49 @@ export default function MyRegistrations() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+        <Spinner size="lg" />
       </div>
     )
   }
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Mes inscriptions</h1>
-        <p className="text-gray-600 mt-1">Consultez et gérez vos inscriptions</p>
-      </div>
+    <div className="page-container">
+      <PageHeader
+        title="Mes inscriptions"
+        subtitle="Consultez et gérez vos inscriptions"
+      />
 
       {registrations.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
-          <Calendar className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500 mb-4">Vous n'êtes inscrit à aucun événement</p>
+        <Card className="p-16 text-center" hover={false}>
+          <Calendar className="h-12 w-12 text-ink-300 mx-auto mb-5" strokeWidth={1.5} />
+          <p className="text-body text-ink-500 mb-6">Vous n'êtes inscrit à aucun événement</p>
           <Button onClick={() => navigate('/catalog')}>Voir le catalogue</Button>
-        </div>
+        </Card>
       ) : (
-        <div className="space-y-4">
+        <div ref={listRef} className="space-y-4">
           {registrations.map((reg) => (
-            <Card key={reg.id}>
-              <div className="p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <Card key={reg.id} hover={false}>
+              <div className="p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(reg.status)}`}>
-                      {getStatusLabel(reg.status)}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900">
+                  <Badge className={`mb-3 ${getStatusColor(reg.status)}`}>
+                    {getStatusLabel(reg.status)}
+                  </Badge>
+                  <h3 className="text-h3 font-heading text-ink">
                     {reg.event?.title}
                   </h3>
-                  <div className="mt-2 space-y-1">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Calendar className="h-4 w-4" />
+                  <div className="mt-3 space-y-2">
+                    <div className="flex items-center gap-2.5 text-body text-ink-500">
+                      <Calendar className="h-4 w-4 text-primary-500" strokeWidth={1.75} />
                       <span>{reg.event?.startDate ? new Date(reg.event.startDate).toLocaleString('fr-FR') : ''}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <MapPin className="h-4 w-4" />
+                    <div className="flex items-center gap-2.5 text-body text-ink-500">
+                      <MapPin className="h-4 w-4 text-primary-500" strokeWidth={1.75} />
                       <span>{reg.event?.location}</span>
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Button variant="ghost" onClick={() => navigate(`/ticket/${reg.id}`)}>
+                  <Button variant="outline" onClick={() => navigate(`/ticket/${reg.id}`)}>
                     Voir le billet
                   </Button>
                   {reg.status !== 'CANCELLED' && reg.status !== 'ATTENDED' && (

@@ -12,7 +12,7 @@ export const authService = {
     password: string
     firstName: string
     lastName: string
-    role: 'ADMIN' | 'ORGANIZER' | 'PARTICIPANT'
+    role: 'ORGANIZER' | 'PARTICIPANT'
     phoneNumber?: string
   }): Promise<{ user: User; token: string }> => {
     const { data } = await api.post('/auth/register', userData)

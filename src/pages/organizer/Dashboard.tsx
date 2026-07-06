@@ -1,10 +1,23 @@
 import React from 'react'
-import { Calendar, Users, Ticket, CheckCircle } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Calendar, Users, Ticket, CheckCircle, ArrowRight } from 'lucide-react'
 import { useEvents } from '../../contexts/EventContext'
-import Card from '../../components/common/Card'
+import Card, { CardHeader } from '../../components/common/Card'
+import StatCard from '../../components/common/StatCard'
+import PageHeader from '../../components/common/PageHeader'
+import { useGsapStagger } from '../../hooks/useGsap'
+
+const quickActions = [
+  { href: '/organizer/create-event', icon: Calendar, title: 'Créer un événement', desc: 'Ajoutez un nouvel événement à votre catalogue', color: 'text-primary-600' },
+  { href: '/organizer/my-events', icon: Calendar, title: 'Mes événements', desc: 'Gérez vos événements existants', color: 'text-accent-600' },
+  { href: '/organizer/scan-qr', icon: Ticket, title: 'Scanner QR Code', desc: 'Validez les présences des participants', color: 'text-primary-700' },
+  { href: '/organizer/attendance', icon: Users, title: 'Présences', desc: 'Consultez les listes de présence', color: 'text-accent-500' },
+]
 
 export default function OrganizerDashboard() {
   const { events, fetchMyEvents } = useEvents()
+  const statsRef = useGsapStagger([events])
+  const actionsRef = useGsapStagger([events])
 
   React.useEffect(() => {
     fetchMyEvents()
@@ -16,116 +29,60 @@ export default function OrganizerDashboard() {
   const availableSpots = events.reduce((sum, e) => sum + Math.max(0, e.capacity - e.registeredCount), 0)
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Tableau de bord organisateur</h1>
-        <p className="text-gray-600 mt-1">Bienvenue sur votre espace de gestion</p>
-      </div>
+    <div className="page-container">
+      <PageHeader
+        title="Tableau de bord organisateur"
+        subtitle="Bienvenue sur votre espace de gestion"
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <Card>
-          <div className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Total événements</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">{totalEvents}</p>
-              </div>
-              <div className="p-3 rounded-lg bg-blue-50 text-blue-600">
-                <Calendar className="h-6 w-6" />
-              </div>
-            </div>
-          </div>
-        </Card>
-        <Card>
-          <div className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Publiés</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">{publishedEvents}</p>
-              </div>
-              <div className="p-3 rounded-lg bg-green-50 text-green-600">
-                <CheckCircle className="h-6 w-6" />
-              </div>
-            </div>
-          </div>
-        </Card>
-        <Card>
-          <div className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Inscriptions</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">{totalRegistrations}</p>
-              </div>
-              <div className="p-3 rounded-lg bg-purple-50 text-purple-600">
-                <Users className="h-6 w-6" />
-              </div>
-            </div>
-          </div>
-        </Card>
-        <Card>
-          <div className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Places disponibles</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">{availableSpots}</p>
-              </div>
-              <div className="p-3 rounded-lg bg-yellow-50 text-yellow-600">
-                <Ticket className="h-6 w-6" />
-              </div>
-            </div>
-          </div>
-        </Card>
+      <div ref={statsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard label="Total événements" value={totalEvents} icon={Calendar} iconClassName="bg-primary-50 text-primary-600" />
+        <StatCard label="Publiés" value={publishedEvents} icon={CheckCircle} iconClassName="bg-success-50 text-success-600" />
+        <StatCard label="Inscriptions" value={totalRegistrations} icon={Users} iconClassName="bg-accent-50 text-accent-600" />
+        <StatCard label="Places disponibles" value={availableSpots} icon={Ticket} iconClassName="bg-primary-50 text-primary-700" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <div className="px-6 py-4 border-b border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-900">Actions rapides</h3>
-          </div>
-          <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <a href="/organizer/create-event" className="block p-4 border border-gray-200 rounded-lg hover:shadow-sm transition-shadow">
-              <Calendar className="h-8 w-8 text-primary-600 mb-2" />
-              <p className="font-medium text-gray-900">Créer un événement</p>
-              <p className="text-sm text-gray-500 mt-1">Ajoutez un nouvel événement à votre catalogue</p>
-            </a>
-            <a href="/organizer/my-events" className="block p-4 border border-gray-200 rounded-lg hover:shadow-sm transition-shadow">
-              <Calendar className="h-8 w-8 text-green-600 mb-2" />
-              <p className="font-medium text-gray-900">Mes événements</p>
-              <p className="text-sm text-gray-500 mt-1">Gérez vos événements existants</p>
-            </a>
-            <a href="/organizer/scan-qr" className="block p-4 border border-gray-200 rounded-lg hover:shadow-sm transition-shadow">
-              <Ticket className="h-8 w-8 text-purple-600 mb-2" />
-              <p className="font-medium text-gray-900">Scanner QR Code</p>
-              <p className="text-sm text-gray-500 mt-1">Validez les présences des participants</p>
-            </a>
-            <a href="/organizer/attendance" className="block p-4 border border-gray-200 rounded-lg hover:shadow-sm transition-shadow">
-              <Users className="h-8 w-8 text-yellow-600 mb-2" />
-              <p className="font-medium text-gray-900">Présences</p>
-              <p className="text-sm text-gray-500 mt-1">Consultez les listes de présence</p>
-            </a>
+        <Card hover={false}>
+          <CardHeader title="Actions rapides" />
+          <div ref={actionsRef} className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {quickActions.map((action) => (
+              <Link
+                key={action.href}
+                to={action.href}
+                className="group block p-5 border border-ink-100 rounded-sf-xl hover:border-primary-200 hover:bg-primary-50/30 transition-all duration-250 hover-lift"
+              >
+                <action.icon className={`h-7 w-7 ${action.color} mb-3`} strokeWidth={1.75} />
+                <p className="font-heading text-label font-semibold text-ink">{action.title}</p>
+                <p className="text-caption text-ink-500 mt-1.5">{action.desc}</p>
+                <ArrowRight className="h-4 w-4 text-primary-500 mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+              </Link>
+            ))}
           </div>
         </Card>
 
-        <Card>
-          <div className="px-6 py-4 border-b border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-900">Événements récents</h3>
-          </div>
-          <div className="divide-y divide-gray-100">
+        <Card hover={false}>
+          <CardHeader title="Événements récents" />
+          <div className="divide-y divide-ink-100">
             {events.slice(0, 5).map((event) => (
-              <div key={event.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-50">
+              <div key={event.id} className="px-6 py-4 flex items-center justify-between hover:bg-primary-50/20 transition-colors duration-150">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{event.title}</p>
-                  <p className="text-xs text-gray-500">{event.location}</p>
+                  <p className="text-label font-medium text-ink">{event.title}</p>
+                  <p className="text-caption text-ink-400 mt-0.5">{event.location}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-medium text-gray-900">{new Date(event.startDate).toLocaleDateString('fr-FR')}</p>
-                  <p className="text-xs text-gray-500">{event.registeredCount}/{event.capacity}</p>
+                  <p className="text-label font-medium text-ink">
+                    {new Date(event.startDate).toLocaleDateString('fr-FR')}
+                  </p>
+                  <p className="text-caption text-ink-400 font-accent">
+                    {event.registeredCount}/{event.capacity}
+                  </p>
                 </div>
               </div>
             ))}
             {events.length === 0 && (
-              <div className="px-6 py-8 text-center">
-                <p className="text-gray-500">Aucun événement pour le moment</p>
+              <div className="px-6 py-12 text-center">
+                <p className="text-body text-ink-400">Aucun événement pour le moment</p>
               </div>
             )}
           </div>

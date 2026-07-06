@@ -29,21 +29,22 @@ export default function QRCode({ value, size = 256, className, downloadable = fa
   }
 
   return (
-    <div className={cn('inline-flex flex-col items-center gap-3', className)}>
-      <div className="p-4 bg-white rounded-xl shadow-sm border border-gray-200">
+    <div className={cn('inline-flex flex-col items-center gap-4', className)}>
+      <div className="p-5 bg-white rounded-sf-xl shadow-soft border border-ink-100">
         <QRCodeSVG
           value={value}
           size={size}
           level="H"
           className="qr-code-svg"
+          fgColor="#0F0F11"
         />
       </div>
       {downloadable && (
         <button
           onClick={handleDownload}
-          className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
+          className="flex items-center gap-2 text-label text-primary-600 hover:text-primary-700 transition-colors duration-200"
         >
-          <Download className="h-4 w-4" />
+          <Download className="h-4 w-4" strokeWidth={1.75} />
           Télécharger
         </button>
       )}

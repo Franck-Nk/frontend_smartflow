@@ -3,7 +3,8 @@ import Card from '../common/Card'
 import { User } from '../../contexts/types'
 import { getRoleLabel } from '../../utils/helpers'
 import { Trash2, Edit } from 'lucide-react'
-import Button from '../common/Button'
+import Avatar from '../common/Avatar'
+import Badge from '../common/Badge'
 
 interface UserManagementProps {
   users: User[]
@@ -13,49 +14,49 @@ interface UserManagementProps {
 
 export default function UserManagement({ users, onDelete, onEdit }: UserManagementProps) {
   return (
-    <Card>
+    <Card hover={false} className="!p-0">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+        <table className="table-premium">
+          <thead>
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Utilisateur</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rôle</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Inscrit le</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              <th>Utilisateur</th>
+              <th>Email</th>
+              <th>Rôle</th>
+              <th>Inscrit le</th>
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody>
             {users.map((user) => (
-              <tr key={user.id} className="hover:bg-gray-50">
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center">
-                    <div className="h-10 w-10 rounded-full bg-primary-100 flex items-center justify-center">
-                      <span className="text-sm font-medium text-primary-700">
-                        {user.firstName[0]}{user.lastName[0]}
-                      </span>
-                    </div>
-                    <div className="ml-4">
-                      <div className="text-sm font-medium text-gray-900">{user.firstName} {user.lastName}</div>
+              <tr key={user.id}>
+                <td>
+                  <div className="flex items-center gap-4">
+                    <Avatar name={`${user.firstName} ${user.lastName}`} size="md" />
+                    <div className="text-label font-medium text-ink">
+                      {user.firstName} {user.lastName}
                     </div>
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{user.email}</td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
-                    {getRoleLabel(user.role)}
-                  </span>
+                <td>{user.email}</td>
+                <td>
+                  <Badge variant="primary">{getRoleLabel(user.role)}</Badge>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {new Date(user.createdAt).toLocaleDateString('fr-FR')}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <div className="flex items-center justify-end gap-2">
-                    <button onClick={() => onEdit(user)} className="text-primary-600 hover:text-primary-700">
-                      <Edit className="h-4 w-4" />
+                <td>{new Date(user.createdAt).toLocaleDateString('fr-FR')}</td>
+                <td className="text-right">
+                  <div className="flex items-center justify-end gap-1">
+                    <button
+                      onClick={() => onEdit(user)}
+                      className="p-2 rounded-sf text-primary-500 hover:text-primary-700 hover:bg-primary-50 transition-colors"
+                      aria-label="Modifier"
+                    >
+                      <Edit className="h-4 w-4" strokeWidth={1.75} />
                     </button>
-                    <button onClick={() => onDelete(user.id)} className="text-red-600 hover:text-red-700">
-                      <Trash2 className="h-4 w-4" />
+                    <button
+                      onClick={() => onDelete(user.id)}
+                      className="p-2 rounded-sf text-danger-500 hover:text-danger-700 hover:bg-danger-50 transition-colors"
+                      aria-label="Supprimer"
+                    >
+                      <Trash2 className="h-4 w-4" strokeWidth={1.75} />
                     </button>
                   </div>
                 </td>
@@ -64,8 +65,8 @@ export default function UserManagement({ users, onDelete, onEdit }: UserManageme
           </tbody>
         </table>
         {users.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-gray-500">Aucun utilisateur trouvé</p>
+          <div className="text-center py-16">
+            <p className="text-body text-ink-400">Aucun utilisateur trouvé</p>
           </div>
         )}
       </div>

@@ -2,8 +2,8 @@ import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useEvents } from '../../contexts/EventContext'
 import EventForm from '../../components/organizer/EventForm'
+import PageHeader from '../../components/common/PageHeader'
 import { Event } from '../../contexts/types'
-import toast from 'react-hot-toast'
 
 export default function CreateEvent() {
   const { createEvent, updateEvent } = useEvents()
@@ -26,15 +26,15 @@ export default function CreateEvent() {
   }
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">
-          {editingEvent ? 'Modifier un événement' : 'Créer un événement'}
-        </h1>
-        <p className="text-gray-600 mt-1">
-          {editingEvent ? 'Mettez à jour les informations de votre événement' : 'Remplissez les informations pour créer votre événement'}
-        </p>
-      </div>
+    <div className="page-container">
+      <PageHeader
+        title={editingEvent ? 'Modifier un événement' : 'Créer un événement'}
+        subtitle={
+          editingEvent
+            ? 'Mettez à jour les informations de votre événement'
+            : 'Remplissez les informations pour créer votre événement'
+        }
+      />
       <div className="max-w-3xl">
         <EventForm initialData={editingEvent} onSubmit={handleSubmit} />
       </div>

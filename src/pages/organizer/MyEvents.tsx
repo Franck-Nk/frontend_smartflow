@@ -1,8 +1,11 @@
 import React from 'react'
 import { useEvents } from '../../contexts/EventContext'
 import EventList from '../../components/organizer/EventList'
+import PageHeader from '../../components/common/PageHeader'
+import Button from '../../components/common/Button'
 import { Event } from '../../contexts/types'
 import { useNavigate } from 'react-router-dom'
+import { Plus } from 'lucide-react'
 
 export default function MyEvents() {
   const { events, fetchMyEvents, deleteEvent } = useEvents()
@@ -28,19 +31,17 @@ export default function MyEvents() {
   }
 
   return (
-    <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Mes événements</h1>
-          <p className="text-gray-600 mt-1">Gérez l'ensemble de vos événements</p>
-        </div>
-        <button
-          onClick={() => navigate('/organizer/create-event')}
-          className="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition-colors"
-        >
-          Créer un événement
-        </button>
-      </div>
+    <div className="page-container">
+      <PageHeader
+        title="Mes événements"
+        subtitle="Gérez l'ensemble de vos événements"
+        action={
+          <Button onClick={() => navigate('/organizer/create-event')}>
+            <Plus className="h-4 w-4" strokeWidth={2} />
+            Créer un événement
+          </Button>
+        }
+      />
       <EventList events={events} onEdit={handleEdit} onDelete={handleDelete} />
     </div>
   )

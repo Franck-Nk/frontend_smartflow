@@ -3,7 +3,7 @@ import { Role } from '@prisma/client'
 import { prisma } from '../../lib/prisma.js'
 import { signToken } from '../../lib/jwt.js'
 import { toUserDto } from '../../utils/mappers.js'
-import { conflict, notFound, unauthorized } from '../../utils/app-error.js'
+import { conflict, forbidden, notFound, unauthorized } from '../../utils/app-error.js'
 
 const SALT_ROUNDS = 10
 
@@ -15,6 +15,10 @@ export async function register(data: {
   role: Role
   phoneNumber?: string
 }) {
+  if (data.role === Role.ADMIN) {
+    throw forbidden('Le rôle administrateur ne peut pas être créé via l\'inscription')
+  }
+
   const existing = await prisma.user.findUnique({ where: { email: data.email } })
   if (existing) {
     throw conflict('Cet email est déjà utilisé')

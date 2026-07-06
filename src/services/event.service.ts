@@ -30,4 +30,11 @@ export const eventService = {
     const { data } = await api.get('/events/my')
     return data
   },
+
+  uploadImage: async (file: File): Promise<string> => {
+    const formData = new FormData()
+    formData.append('image', file)
+    const { data } = await api.post<{ imageUrl: string }>('/events/upload-image', formData)
+    return data.imageUrl
+  },
 }

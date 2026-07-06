@@ -8,7 +8,7 @@ interface AuthContextType {
   token: string | null
   isLoading: boolean
   login: (email: string, password: string) => Promise<User>
-  register: (data: { email: string; password: string; firstName: string; lastName: string; role: 'ADMIN' | 'ORGANIZER' | 'PARTICIPANT'; phoneNumber?: string }) => Promise<void>
+  register: (data: { email: string; password: string; firstName: string; lastName: string; role: 'ORGANIZER' | 'PARTICIPANT'; phoneNumber?: string }) => Promise<void>
   logout: () => void
   updateUser: (data: Partial<User>) => Promise<void>
 }
@@ -49,7 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     password: string
     firstName: string
     lastName: string
-    role: 'ADMIN' | 'ORGANIZER' | 'PARTICIPANT'
+    role: 'ORGANIZER' | 'PARTICIPANT'
     phoneNumber?: string
   }) => {
     const response = await authService.register(data)

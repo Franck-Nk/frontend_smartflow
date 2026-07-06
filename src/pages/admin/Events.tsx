@@ -1,6 +1,7 @@
 import React from 'react'
 import { useState } from 'react'
 import EventManagement from '../../components/admin/EventManagement'
+import PageHeader from '../../components/common/PageHeader'
 import { eventService } from '../../services/event.service'
 import { Event } from '../../contexts/types'
 import toast from 'react-hot-toast'
@@ -38,44 +39,38 @@ export default function AdminEvents() {
   }
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Gestion des événements</h1>
-        <p className="text-gray-600 mt-1">Supervision de l'ensemble des événements de la plateforme</p>
-      </div>
+    <div className="page-container">
+      <PageHeader
+        title="Gestion des événements"
+        subtitle="Supervision de l'ensemble des événements de la plateforme"
+      />
       <EventManagement events={events} onDelete={handleDelete} onEdit={handleEdit} onView={handleView} />
 
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={selectedEvent?.status === 'CANCELLED' ? 'Détails de l\'événement annulé' : 'Détails de l\'événement'} size="lg">
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={selectedEvent?.status === 'CANCELLED' ? 'Détails de l\'événement annulé' : 'Détails de l\'événement'}
+        size="lg"
+      >
         {selectedEvent && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-500">Titre</label>
-                <p className="text-sm text-gray-900 mt-1">{selectedEvent.title}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-500">Organisateur</label>
-                <p className="text-sm text-gray-900 mt-1">{selectedEvent.organizerName}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-500">Date de début</label>
-                <p className="text-sm text-gray-900 mt-1">{new Date(selectedEvent.startDate).toLocaleString('fr-FR')}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-500">Date de fin</label>
-                <p className="text-sm text-gray-900 mt-1">{new Date(selectedEvent.endDate).toLocaleString('fr-FR')}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-500">Lieu</label>
-                <p className="text-sm text-gray-900 mt-1">{selectedEvent.location}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-500">Capacité / Inscrits</label>
-                <p className="text-sm text-gray-900 mt-1">{selectedEvent.registeredCount} / {selectedEvent.capacity}</p>
-              </div>
+          <div className="space-y-5">
+            <div className="grid grid-cols-2 gap-5">
+              {[
+                { label: 'Titre', value: selectedEvent.title },
+                { label: 'Organisateur', value: selectedEvent.organizerName },
+                { label: 'Date de début', value: new Date(selectedEvent.startDate).toLocaleString('fr-FR') },
+                { label: 'Date de fin', value: new Date(selectedEvent.endDate).toLocaleString('fr-FR') },
+                { label: 'Lieu', value: selectedEvent.location },
+                { label: 'Capacité / Inscrits', value: `${selectedEvent.registeredCount} / ${selectedEvent.capacity}` },
+              ].map(({ label, value }) => (
+                <div key={label}>
+                  <label className="block text-caption text-ink-400">{label}</label>
+                  <p className="text-body text-ink mt-1">{value}</p>
+                </div>
+              ))}
               <div className="col-span-2">
-                <label className="block text-sm font-medium text-gray-500">Description</label>
-                <p className="text-sm text-gray-900 mt-1">{selectedEvent.description}</p>
+                <label className="block text-caption text-ink-400">Description</label>
+                <p className="text-body text-ink mt-1">{selectedEvent.description}</p>
               </div>
             </div>
             <div className="flex justify-end pt-4">

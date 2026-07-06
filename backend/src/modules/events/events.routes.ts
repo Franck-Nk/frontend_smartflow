@@ -14,8 +14,29 @@ import {
   requireRoles,
   type AuthRequest,
 } from '../../middlewares/auth.middleware.js'
+import { eventImageUpload } from '../../middlewares/upload.middleware.js'
+import { badRequest } from '../../utils/app-error.js'
 
 const router = Router()
+
+router.post(
+  '/upload-image',
+  authenticate,
+  requireRoles(Role.ORGANIZER),
+  (req: AuthRequest, res, next) => {
+    eventImageUpload.single('image')(req, res, (err) => {
+      if (err) {
+        next(err)
+        return
+      }
+      if (!req.file) {
+        next(badRequest('Aucun fichier image fourni'))
+        return
+      }
+      res.status(201).json({ imageUrl: `/uploads/events/${req.file.filename}` })
+    })
+  }
+)
 
 router.get('/', optionalAuthenticate, validateQuery(eventsQuerySchema), async (req: AuthRequest, res, next) => {
   try {
